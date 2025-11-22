@@ -65,3 +65,8 @@ export const PurchaseRequestItem = db.define('PurchaseRequestItem', {
         allowNull: false
     }
 });
+
+PurchaseRequest.hasMany(PurchaseRequestItem, {
+    onDelete: "CASCADE"
+});
+PurchaseRequestItem.belongsTo(PurchaseRequest);
