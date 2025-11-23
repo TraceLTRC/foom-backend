@@ -73,6 +73,11 @@ export const PurchaseRequestItem = db.define('PurchaseRequestItem', {
     updatedAt: "updated_at"
 });
 
+PurchaseRequest.belongsTo(Warehouse, {
+    foreignKey: "warehouse_id",
+    as: "warehouse"
+});
+
 PurchaseRequest.hasMany(PurchaseRequestItem, {
     onDelete: "CASCADE",
     foreignKey: "purchase_request_id",

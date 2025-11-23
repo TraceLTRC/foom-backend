@@ -31,3 +31,12 @@ export const Stock = db.define('Stock', {
     createdAt: "created_at",
     updatedAt: "updated_at"
 });
+
+Stock.belongsTo(Warehouse, {
+    foreignKey: "warehouse_id",
+    as: "warehouse"
+});
+Stock.belongsTo(Product, {
+    foreignKey: "product_id",
+    as: "product"
+});

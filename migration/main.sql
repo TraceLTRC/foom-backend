@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS warehouses (
 CREATE TABLE IF NOT EXISTS products (
     id serial PRIMARY KEY,
     name text NOT NULL,
-    sku text NOT NULL,
+    sku text NOT NULL UNIQUE,
     created_at timestamp NOT NULL,
     updated_at timestamp NOT NULL
 );
