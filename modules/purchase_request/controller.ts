@@ -29,7 +29,7 @@ export async function CreatePurchaseRequest(
 }
 
 export async function UpdatePurchaseRequest(
-    req: Request<{"id": string}, {}, UpdatePurchaseRequestDTO>,
+    req: Request<{ "id": string }, {}, UpdatePurchaseRequestDTO>,
     res: Response
 ) {
     const id = +req.params.id;
@@ -44,6 +44,27 @@ export async function UpdatePurchaseRequest(
             //TODO: Currently returns 400 and no info on which id is wrong
             SendErrorResponse(res, "Product ID or Warehouse ID is invalid", 400);
         } else if (e instanceof NoRowsError) {
+            SendErrorResponse(res, "Purchase request of id " + id + " does not exist!", 404);
+        } else if (e instanceof InvalidStateError) {
+            SendErrorResponse(res, "Purchase request is not in DRAFT status", 400)
+        } else {
+            console.log(e);
+            SendErrorResponse(res, "Unknown error occured", 500);
+        }
+    }
+}
+
+export async function DeletePurchaseRequest(
+    req: Request<{ "id": string }, {}, {}>,
+    res: Response
+) {
+    const id = +req.params.id;
+
+    try {
+        await service.deleteById(id)
+        SendOKResponse(res);
+    } catch (e) {
+        if (e instanceof NoRowsError) {
             SendErrorResponse(res, "Purchase request of id " + id + " does not exist!", 404);
         } else if (e instanceof InvalidStateError) {
             SendErrorResponse(res, "Purchase request is not in DRAFT status", 400)

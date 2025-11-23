@@ -71,9 +71,41 @@ async function update(id: number, data: UpdatePurchaseRequestDTO) {
     });
 }
 
+async function deleteById(id: number) {
+    const db = getDb();
+
+    return await db.transaction(async t => {
+        const header = await PurchaseRequest.findOne({
+            where: { id },
+            transaction: t
+        });
+
+        if (!header) {
+            throw new NoRowsError();
+        }
+
+        const headerJson = header.toJSON();
+
+        if (headerJson.status !== StatusEnum.DRAFT) {
+            throw new InvalidStateError();
+        }
+
+        await PurchaseRequestItem.destroy({
+            where: {
+                purchase_request_id: headerJson.id
+            }
+        });
+
+        await header.destroy({
+            transaction: t
+        });
+    });
+}
+
 export const createService = () => {
     return {
         create,
-        update
+        update,
+        deleteById
     }
 }
