@@ -1,7 +1,7 @@
 import { DataTypes } from "sequelize";
-import { getDb } from "../utils/db"
+import { getDb } from "utils/db"
 
-const db = await getDb();
+const db = getDb();
 
 export const Warehouse = db.define('Warehouse', {
     id: {
@@ -14,4 +14,8 @@ export const Warehouse = db.define('Warehouse', {
         type: DataTypes.STRING,
         allowNull: false,
     },
+}, {
+    tableName: "warehouses",
+    createdAt: "created_at",
+    updatedAt: "updated_at"
 });

@@ -1,9 +1,9 @@
 import { DataTypes } from "sequelize";
-import { getDb } from "../utils/db";
-import { Warehouse } from "./warehouse"
-import { Product } from "./product"
+import { getDb } from "utils/db"
+import { Product } from "modules/product"
+import { Warehouse } from "modules/warehouse"
 
-const db = await getDb();
+const db = getDb();
 
 export const Stock = db.define('Stock', {
     warehouse_id: {
@@ -26,4 +26,8 @@ export const Stock = db.define('Stock', {
         type: DataTypes.INTEGER,
         allowNull: false
     }
+}, {
+    tableName: "stocks",
+    createdAt: "created_at",
+    updatedAt: "updated_at"
 });

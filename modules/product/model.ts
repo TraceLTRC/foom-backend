@@ -1,7 +1,7 @@
 import { DataTypes } from "sequelize";
-import { getDb } from "../utils/db";
+import { getDb } from "@utils/db.js";
 
-const db = await getDb();
+const db = getDb();
 
 export const Product = db.define('Product', {
     id: {
@@ -19,5 +19,7 @@ export const Product = db.define('Product', {
         allowNull: false,
     },
 }, {
-        tableName: "products"
+    tableName: "products",
+    createdAt: "created_at",
+    updatedAt: "updated_at"
 });

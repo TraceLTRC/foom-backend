@@ -1,17 +1,16 @@
 import { DataTypes } from "sequelize";
-import { getDb } from "../utils/db";
-import { Warehouse } from "./warehouse";
-import { Product } from "./product";
+import { getDb } from "@utils/db.js";
+import { Warehouse } from "@modules/warehouse";
+import { Product } from "@modules/product";
 
-const db = await getDb();
+const db = getDb();
 
 export const StatusEnum = {
     DRAFT: 0,
     PENDING: 1,
     COMPLETED: 2
 } as const;
-export type Status = typeof StatusEnum[keyof typeof StatusEnum]; 
-
+export type Status = typeof StatusEnum[keyof typeof StatusEnum];
 
 export const PurchaseRequest = db.define('PurchaseRequest', {
     id: {
@@ -36,6 +35,10 @@ export const PurchaseRequest = db.define('PurchaseRequest', {
         type: DataTypes.INTEGER,
         allowNull: false
     }
+}, {
+    tableName: "purchase_request",
+    createdAt: "created_at",
+    updatedAt: "updated_at"
 });
 
 export const PurchaseRequestItem = db.define('PurchaseRequestItem', {
@@ -64,9 +67,16 @@ export const PurchaseRequestItem = db.define('PurchaseRequestItem', {
         type: DataTypes.INTEGER,
         allowNull: false
     }
+}, {
+    "tableName": "purchase_request_item",
+    createdAt: "created_at",
+    updatedAt: "updated_at"
 });
 
 PurchaseRequest.hasMany(PurchaseRequestItem, {
-    onDelete: "CASCADE"
+    onDelete: "CASCADE",
+    foreignKey: "purchase_request_id"
 });
-PurchaseRequestItem.belongsTo(PurchaseRequest);
+PurchaseRequestItem.belongsTo(PurchaseRequest, {
+    foreignKey: "purchase_request_id"
+});

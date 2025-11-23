@@ -1,0 +1,13 @@
+POST http://localhost:3000/purchase/request
+Content-Type: application/json
+
+{
+    "reference": "UNIQUESTR123",
+    "warehouse_id": 1,
+    "items": [
+        {
+            "product_id": 1,
+            "quantity": 1
+        }
+    ]
+}
