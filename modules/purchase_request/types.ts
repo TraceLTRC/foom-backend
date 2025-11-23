@@ -1,5 +1,22 @@
 import z from "zod";
-import { StatusEnum } from "./model";
+import { Status, StatusEnum } from "./model";
+
+export type PurchaseRequestDAO = {
+    id: number,
+    reference: string,
+    warehouse_id: number,
+    status: Status,
+    created_at: Date,
+    updated_at: Date,
+    items: {
+        id: number,
+        quantity: number
+        product: {
+            name: string,
+            sku: string
+        }
+    }[]
+};
 
 export const CreatePurchaseRequestSchema = z.object({
     reference: z.string(),
@@ -23,3 +40,14 @@ export const UpdatePurchaseRequestSchema = z.object({
 });
 
 export type UpdatePurchaseRequestDTO = z.infer<typeof UpdatePurchaseRequestSchema>;
+
+export type SendWebhookPayload = {
+    vendor: "PT FOOM LAB GLOBAL",
+    reference: string,
+    qty_total: number,
+    details: {
+        product_name: string,
+        sku_barcode: string,
+        qty: number
+    }[]
+}

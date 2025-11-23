@@ -14,13 +14,13 @@ Content-Type: application/json
 
 ###
 
-PUT http://localhost:3000/purchase/request/15
+PUT http://localhost:3000/purchase/request/16
 Content-Type: application/json
 
 {
     "reference": "UNIQUESTR123",
     "warehouse_id": 1,
-    "status": 0,
+    "status": 1,
     "items": [
         {
             "product_id": 1,

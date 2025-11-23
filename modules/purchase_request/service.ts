@@ -1,7 +1,8 @@
 import { getDb } from "@utils/db";
 import { PurchaseRequest, PurchaseRequestItem, StatusEnum } from "./model";
-import { CreatePurchaseRequestDTO, UpdatePurchaseRequestDTO } from "./types";
+import { CreatePurchaseRequestDTO, PurchaseRequestDAO, SendWebhookPayload, UpdatePurchaseRequestDTO } from "./types";
 import { InvalidStateError, NoRowsError } from "@utils/errors";
+import { Product } from "@modules/product";
 
 async function create(data: CreatePurchaseRequestDTO) {
     const db = getDb();
@@ -28,7 +29,7 @@ async function create(data: CreatePurchaseRequestDTO) {
 async function update(id: number, data: UpdatePurchaseRequestDTO) {
     const db = getDb();
 
-    return await db.transaction(async t => {
+    await db.transaction(async t => {
         const header = await PurchaseRequest.findOne({
             where: { id },
             transaction: t
@@ -68,6 +69,10 @@ async function update(id: number, data: UpdatePurchaseRequestDTO) {
         await PurchaseRequestItem.bulkCreate(data.items, {
             transaction: t
         });
+
+        if (data.status === StatusEnum.PENDING) {
+            await sendWebhook(headerJson.id); // This has to be awaited in case there is an error
+        }
     });
 }
 
@@ -102,10 +107,59 @@ async function deleteById(id: number) {
     });
 }
 
+async function sendWebhook(purchaseRequestId: number) {
+    const purchaseRequest = (await PurchaseRequest.findOne({
+        where: {
+            id: purchaseRequestId
+        },
+        include: [{
+            model: PurchaseRequestItem,
+            as: "items",
+            attributes: ["quantity", "id"],
+            include: [{
+                model: Product,
+                as: "product",
+                attributes: ["name", "sku"]
+            }]
+        }]
+    }))?.toJSON<PurchaseRequestDAO>()
+
+    if (!purchaseRequest) {
+        // Code should never reach here
+        console.warn("Purchase request was successfully updated but could not be found after!")
+        return;
+    }
+
+    const payload: SendWebhookPayload = {
+        vendor: "PT FOOM LAB GLOBAL",
+        reference: purchaseRequest.reference,
+        qty_total: purchaseRequest.items.reduce((prev, curr) => {
+            return prev + curr.quantity
+        }, 0),
+        details: purchaseRequest.items.map(x => {
+            return {
+                product_name: x.product.name,
+                sku_barcode: x.product.sku,
+                qty: x.quantity
+            }
+        })
+    }
+
+    await fetch(process.env.FOOMID_API_ENDPOINT ?? "", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        headers: {
+            "secret-key": process.env.FOOMID_API_SECRET ?? "",
+            "Content-Type": "application/json"
+        }
+    });
+}
+
 export const createPurchaseRequestService = () => {
     return {
         create,
         update,
-        deleteById
+        deleteById,
+        sendWebhook
     }
 }

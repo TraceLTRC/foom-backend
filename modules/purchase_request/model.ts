@@ -75,8 +75,15 @@ export const PurchaseRequestItem = db.define('PurchaseRequestItem', {
 
 PurchaseRequest.hasMany(PurchaseRequestItem, {
     onDelete: "CASCADE",
-    foreignKey: "purchase_request_id"
+    foreignKey: "purchase_request_id",
+    as: "items"
 });
 PurchaseRequestItem.belongsTo(PurchaseRequest, {
-    foreignKey: "purchase_request_id"
+    foreignKey: "purchase_request_id",
+    as: "request"
+});
+
+PurchaseRequestItem.belongsTo(Product, {
+    foreignKey: "product_id",
+    as: "product"
 });
