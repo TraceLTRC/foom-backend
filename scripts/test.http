@@ -11,3 +11,24 @@ Content-Type: application/json
         }
     ]
 }
+
+###
+
+PUT http://localhost:3000/purchase/request/15
+Content-Type: application/json
+
+{
+    "reference": "UNIQUESTR123",
+    "warehouse_id": 1,
+    "status": 0,
+    "items": [
+        {
+            "product_id": 1,
+            "quantity": 1
+        },
+        {
+            "product_id": 2,
+            "quantity": 12
+        }
+    ]
+}

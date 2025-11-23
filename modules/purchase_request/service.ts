@@ -1,6 +1,7 @@
 import { getDb } from "@utils/db";
 import { PurchaseRequest, PurchaseRequestItem, StatusEnum } from "./model";
-import { CreatePurchaseRequestDTO } from "./types";
+import { CreatePurchaseRequestDTO, UpdatePurchaseRequestDTO } from "./types";
+import { NoRowsError } from "@utils/errors";
 
 async function create(data: CreatePurchaseRequestDTO) {
     const db = getDb();
@@ -21,13 +22,55 @@ async function create(data: CreatePurchaseRequestDTO) {
         await PurchaseRequestItem.bulkCreate(data.items, {
             transaction: t
         });
+    });
+}
 
-        return header;
+async function update(id: number, data: UpdatePurchaseRequestDTO) {
+    const db = getDb();
+
+    return await db.transaction(async t => {
+        const header = await PurchaseRequest.findOne({
+            where: { id },
+            transaction: t
+        });
+
+        if (!header) {
+            const err = new NoRowsError();
+            throw err;
+        }
+
+        header.set({
+            reference: data.reference,
+            warehouse_id: data.warehouse_id,
+            status: data.status,
+        });
+
+        await header.save({
+            transaction: t
+        });
+
+        const headerJson = header.toJSON();
+
+        await PurchaseRequestItem.destroy({
+            where: {
+                purchase_request_id: headerJson.id
+            },
+            transaction: t
+        });
+
+        data.items.map(x => {
+            return Object.assign(x, { "purchase_request_id": headerJson.id })
+        });
+
+        await PurchaseRequestItem.bulkCreate(data.items, {
+            transaction: t
+        });
     });
 }
 
 export const createService = () => {
     return {
-        create
+        create,
+        update
     }
 }

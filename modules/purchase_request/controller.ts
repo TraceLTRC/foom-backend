@@ -1,18 +1,19 @@
 import { type Request, type Response } from "express";
-import { type CreatePurchaseRequestDTO } from "."
+import { UpdatePurchaseRequestDTO, type CreatePurchaseRequestDTO } from "."
 import { createService } from "./service";
 import { SendErrorResponse, SendOKResponse } from "@utils/http";
 import { ForeignKeyConstraintError, UniqueConstraintError } from "sequelize";
+import { NoRowsError } from "@utils/errors";
 
 const service = createService();
 
 export async function CreatePurchaseRequest(
     req: Request<{}, {}, CreatePurchaseRequestDTO>,
-    res: Response<{}>
+    res: Response
 ) {
     try {
-        const purchaseRequest = await service.create(req.body);
-        SendOKResponse(res, purchaseRequest);
+        await service.create(req.body);
+        SendOKResponse(res);
     } catch (e) {
         if (e instanceof UniqueConstraintError) {
             // Same reference key
@@ -20,6 +21,30 @@ export async function CreatePurchaseRequest(
         } else if (e instanceof ForeignKeyConstraintError) {
             //TODO: Currently returns 400 and no info on which id is wrong
             SendErrorResponse(res, "Product ID or Warehouse ID is invalid", 400);
+        } else {
+            console.log(e);
+            SendErrorResponse(res, "Unknown error occured", 500);
+        }
+    }
+}
+
+export async function UpdatePurchaseRequest(
+    req: Request<{"id": string}, {}, UpdatePurchaseRequestDTO>,
+    res: Response
+) {
+    const id = +req.params.id;
+    try {
+        await service.update(+req.params.id, req.body)
+        SendOKResponse(res)
+    } catch (e) {
+        if (e instanceof UniqueConstraintError) {
+            // Same reference key
+            SendErrorResponse(res, "Reference already exists!", 409);
+        } else if (e instanceof ForeignKeyConstraintError) {
+            //TODO: Currently returns 400 and no info on which id is wrong
+            SendErrorResponse(res, "Product ID or Warehouse ID is invalid", 400);
+        } else if (e instanceof NoRowsError) {
+            SendErrorResponse(res, "Purchase request of id " + id + " does not exist!", 404);
         } else {
             console.log(e);
             SendErrorResponse(res, "Unknown error occured", 500);
