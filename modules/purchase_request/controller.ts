@@ -3,7 +3,7 @@ import { UpdatePurchaseRequestDTO, type CreatePurchaseRequestDTO } from "."
 import { createService } from "./service";
 import { SendErrorResponse, SendOKResponse } from "@utils/http";
 import { ForeignKeyConstraintError, UniqueConstraintError } from "sequelize";
-import { NoRowsError } from "@utils/errors";
+import { InvalidStateError, NoRowsError } from "@utils/errors";
 
 const service = createService();
 
@@ -45,6 +45,8 @@ export async function UpdatePurchaseRequest(
             SendErrorResponse(res, "Product ID or Warehouse ID is invalid", 400);
         } else if (e instanceof NoRowsError) {
             SendErrorResponse(res, "Purchase request of id " + id + " does not exist!", 404);
+        } else if (e instanceof InvalidStateError) {
+            SendErrorResponse(res, "Purchase request is not in DRAFT status", 400)
         } else {
             console.log(e);
             SendErrorResponse(res, "Unknown error occured", 500);

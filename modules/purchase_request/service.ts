@@ -1,7 +1,7 @@
 import { getDb } from "@utils/db";
 import { PurchaseRequest, PurchaseRequestItem, StatusEnum } from "./model";
 import { CreatePurchaseRequestDTO, UpdatePurchaseRequestDTO } from "./types";
-import { NoRowsError } from "@utils/errors";
+import { InvalidStateError, NoRowsError } from "@utils/errors";
 
 async function create(data: CreatePurchaseRequestDTO) {
     const db = getDb();
@@ -35,8 +35,13 @@ async function update(id: number, data: UpdatePurchaseRequestDTO) {
         });
 
         if (!header) {
-            const err = new NoRowsError();
-            throw err;
+            throw new NoRowsError();
+        }
+
+        const headerJson = header.toJSON();
+
+        if (headerJson.status !== StatusEnum.DRAFT) {
+            throw new InvalidStateError();
         }
 
         header.set({
@@ -48,8 +53,6 @@ async function update(id: number, data: UpdatePurchaseRequestDTO) {
         await header.save({
             transaction: t
         });
-
-        const headerJson = header.toJSON();
 
         await PurchaseRequestItem.destroy({
             where: {
