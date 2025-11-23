@@ -1,7 +1,5 @@
 import { DataTypes } from "sequelize";
 import { getDb } from "@utils/db.js";
-import { Warehouse } from "@modules/warehouse";
-import { Product } from "@modules/product";
 
 const db = getDb();
 
@@ -27,7 +25,7 @@ export const PurchaseRequest = db.define('PurchaseRequest', {
         type: DataTypes.INTEGER,
         primaryKey: true,
         references: {
-            model: Warehouse,
+            model: "warehouses",
             key: "id"
         }
     },
@@ -59,7 +57,7 @@ export const PurchaseRequestItem = db.define('PurchaseRequestItem', {
     product_id: {
         type: DataTypes.INTEGER,
         references: {
-            model: Product,
+            model: "products",
             key: "id"
         },
     },
@@ -71,24 +69,4 @@ export const PurchaseRequestItem = db.define('PurchaseRequestItem', {
     "tableName": "purchase_request_item",
     createdAt: "created_at",
     updatedAt: "updated_at"
-});
-
-PurchaseRequest.belongsTo(Warehouse, {
-    foreignKey: "warehouse_id",
-    as: "warehouse"
-});
-
-PurchaseRequest.hasMany(PurchaseRequestItem, {
-    onDelete: "CASCADE",
-    foreignKey: "purchase_request_id",
-    as: "items"
-});
-PurchaseRequestItem.belongsTo(PurchaseRequest, {
-    foreignKey: "purchase_request_id",
-    as: "request"
-});
-
-PurchaseRequestItem.belongsTo(Product, {
-    foreignKey: "product_id",
-    as: "product"
 });

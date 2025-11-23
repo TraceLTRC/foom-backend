@@ -1,4 +1,4 @@
-import { SendErrorResponse } from "@utils/http";
+import { SendErrorResponse, SendOKResponse } from "@utils/http";
 import { Request, Response } from "express";
 import { newProductService } from "./service";
 
@@ -9,7 +9,8 @@ export async function getAll(
     res: Response
 ) {
     try {
-        return await service.getProducts();
+        const products = (await service.getProducts()).map(x => x.toJSON());
+        SendOKResponse(res, products);
     } catch (e) {
         console.log("failed to get all products")
         console.log(e)

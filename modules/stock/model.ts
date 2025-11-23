@@ -1,7 +1,5 @@
 import { DataTypes } from "sequelize";
 import { getDb } from "utils/db"
-import { Product } from "modules/product"
-import { Warehouse } from "modules/warehouse"
 
 const db = getDb();
 
@@ -10,7 +8,7 @@ export const Stock = db.define('Stock', {
         type: DataTypes.INTEGER,
         primaryKey: true,
         references: {
-            model: Warehouse,
+            model: "warehouses",
             key: "id"
         }
     },
@@ -18,7 +16,7 @@ export const Stock = db.define('Stock', {
         type: DataTypes.INTEGER,
         primaryKey: true,
         references: {
-            model: Product,
+            model: "products",
             key: "id"
         }
     },
@@ -30,13 +28,4 @@ export const Stock = db.define('Stock', {
     tableName: "stocks",
     createdAt: "created_at",
     updatedAt: "updated_at"
-});
-
-Stock.belongsTo(Warehouse, {
-    foreignKey: "warehouse_id",
-    as: "warehouse"
-});
-Stock.belongsTo(Product, {
-    foreignKey: "product_id",
-    as: "product"
 });
