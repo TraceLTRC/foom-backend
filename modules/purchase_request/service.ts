@@ -102,7 +102,7 @@ async function deleteById(id: number) {
     });
 }
 
-export const createService = () => {
+export const createPurchaseRequestService = () => {
     return {
         create,
         update,

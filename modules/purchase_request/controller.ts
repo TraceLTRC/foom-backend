@@ -1,11 +1,11 @@
 import { type Request, type Response } from "express";
 import { UpdatePurchaseRequestDTO, type CreatePurchaseRequestDTO } from "."
-import { createService } from "./service";
+import { createPurchaseRequestService } from "./service";
 import { SendErrorResponse, SendOKResponse } from "@utils/http";
 import { ForeignKeyConstraintError, UniqueConstraintError } from "sequelize";
 import { InvalidStateError, NoRowsError } from "@utils/errors";
 
-const service = createService();
+const service = createPurchaseRequestService();
 
 export async function CreatePurchaseRequest(
     req: Request<{}, {}, CreatePurchaseRequestDTO>,
