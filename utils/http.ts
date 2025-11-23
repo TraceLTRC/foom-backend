@@ -4,7 +4,7 @@ export const SendOKResponse = (res: Response, data?: Object, status?: number) =>
     if (data) {
         res.status(status ?? 200).json(data);
     } else {
-        res.status(status ?? 201).send();
+        res.status(status ?? 204).send();
     }
 }
 
