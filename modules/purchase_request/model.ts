@@ -23,7 +23,7 @@ export const PurchaseRequest = db.define('PurchaseRequest', {
     },
     warehouse_id: {
         type: DataTypes.INTEGER,
-        primaryKey: true,
+        primaryKey: false,
         references: {
             model: "warehouses",
             key: "id"

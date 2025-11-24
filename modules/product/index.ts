@@ -1,4 +1,4 @@
-import router from "@modules/purchase_request/router"
+import router from "./router.ts"
 
 export * from "./model"
 

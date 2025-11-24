@@ -75,3 +75,37 @@ export async function DeletePurchaseRequest(
     }
 }
 
+export async function GetAllPurchaseRequest(
+    _: Request,
+    res: Response
+) {
+    try {
+        const purchaseRequests = await service.getAll();
+        SendOKResponse(res, purchaseRequests)
+    } catch (e) {
+        console.log("failed to get all purchase request");
+        console.log(e);
+        SendErrorResponse(res, "Unknown error occured", 500);
+    }
+}
+
+export async function GetOnePurchaseRequest(
+    req: Request<{ "id": string }>,
+    res: Response
+) {
+    const id = +req.params.id;
+
+    try {
+        const purchaseRequests = await service.getOne(id);
+        if (!purchaseRequests) {
+            SendErrorResponse(res, "Not found", 404);
+            return;
+        }
+
+        SendOKResponse(res, purchaseRequests)
+    } catch (e) {
+        console.log("failed to get purchase request with id " + id);
+        console.log(e);
+        SendErrorResponse(res, "Unknown error occured", 500);
+    }
+}

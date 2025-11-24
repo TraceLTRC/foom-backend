@@ -3,6 +3,7 @@ import { PurchaseRequest, PurchaseRequestItem, StatusEnum } from "./model";
 import { CreatePurchaseRequestDTO, PurchaseRequestDAO, SendWebhookPayload, UpdatePurchaseRequestDTO } from "./types";
 import { InvalidStateError, NoRowsError } from "@utils/errors";
 import { Product } from "@modules/product";
+import { Warehouse } from "@modules/warehouse";
 
 async function create(data: CreatePurchaseRequestDTO) {
     const db = getDb();
@@ -30,8 +31,7 @@ async function update(id: number, data: UpdatePurchaseRequestDTO) {
     const db = getDb();
 
     await db.transaction(async t => {
-        const header = await PurchaseRequest.findOne({
-            where: { id },
+        const header = await PurchaseRequest.findByPk(id, {
             transaction: t
         });
 
@@ -39,31 +39,27 @@ async function update(id: number, data: UpdatePurchaseRequestDTO) {
             throw new NoRowsError();
         }
 
-        const headerJson = header.toJSON();
-
-        if (headerJson.status !== StatusEnum.DRAFT) {
+        if ((header as any).status !== StatusEnum.DRAFT) {
             throw new InvalidStateError();
         }
 
-        header.set({
+        await header.update({
             reference: data.reference,
             warehouse_id: data.warehouse_id,
             status: data.status,
-        });
-
-        await header.save({
+        }, {
             transaction: t
         });
 
         await PurchaseRequestItem.destroy({
             where: {
-                purchase_request_id: headerJson.id
+                purchase_request_id: (header as any).id
             },
             transaction: t
         });
 
         data.items.map(x => {
-            return Object.assign(x, { "purchase_request_id": headerJson.id })
+            return Object.assign(x, { "purchase_request_id": (header as any).id })
         });
 
         await PurchaseRequestItem.bulkCreate(data.items, {
@@ -71,7 +67,7 @@ async function update(id: number, data: UpdatePurchaseRequestDTO) {
         });
 
         if (data.status === StatusEnum.PENDING) {
-            await sendWebhook(headerJson.id); // This has to be awaited in case there is an error
+            await sendWebhook((header as any).id); // This has to be awaited in case there is an error
         }
     });
 }
@@ -80,8 +76,7 @@ async function deleteById(id: number) {
     const db = getDb();
 
     return await db.transaction(async t => {
-        const header = await PurchaseRequest.findOne({
-            where: { id },
+        const header = await PurchaseRequest.findByPk(id, {
             transaction: t
         });
 
@@ -155,11 +150,51 @@ async function sendWebhook(purchaseRequestId: number) {
     });
 }
 
+async function getAll() {
+    return (await PurchaseRequest.findAll({
+        attributes: ["id", "reference", "status"],
+        include: [
+            {
+                model: Warehouse,
+                attributes: ["id", "name"],
+                as: "warehouse"
+            },
+        ]
+    })).map(x => x.toJSON());
+}
+
+async function getOne(id: number) {
+    return (await PurchaseRequest.findByPk(id, {
+        attributes: ["id", "reference", "status"],
+        include: [
+            {
+                model: Warehouse,
+                attributes: ["id", "name"],
+                as: "warehouse"
+            },
+            {
+                model: PurchaseRequestItem,
+                attributes: ["quantity"],
+                as: "items",
+                include: [
+                    {
+                        model: Product,
+                        attributes: ["id", "name", "sku"],
+                        as: "product"
+                    }
+                ]
+            }
+        ]
+    }))?.toJSON();
+}
+
 export const createPurchaseRequestService = () => {
     return {
         create,
         update,
         deleteById,
-        sendWebhook
+        sendWebhook,
+        getAll,
+        getOne
     }
 }

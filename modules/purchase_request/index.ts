@@ -1,4 +1,4 @@
-import router from "@modules/webhook"
+import router from "./router.ts"
 
 export * from "./model"
 export * from "./types"
