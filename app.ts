@@ -6,6 +6,7 @@ import purchaseRequestRouter, { setupPurchaseRequestAssociations } from 'modules
 import webhookRouter from 'modules/webhook'
 import productRouter from 'modules/product'
 import stockRouter, { setupStockAssociations } from 'modules/stock'
+import warehouseRouter from 'modules/warehouse'
 
 const app: Express = express();
 
@@ -14,6 +15,7 @@ app.use(express.json())
 setupPurchaseRequestAssociations()
 setupStockAssociations()
 
+app.use("/warehouse", warehouseRouter)
 app.use("/stocks", stockRouter)
 app.use("/products", productRouter)
 app.use("/purchase/request", purchaseRequestRouter)
