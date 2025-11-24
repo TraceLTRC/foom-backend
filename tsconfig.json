@@ -2,32 +2,26 @@
   // Visit https://aka.ms/tsconfig to read more about this file
   "compilerOptions": {
     "baseUrl": ".",
+    "outDir": "build",
     "paths": {
       "@utils/*": ["utils/*"],
       "@modules/*": ["modules/*"]
     },
 
-    "module": "nodenext",
     "target": "esnext",
     "types": [],
 
-    // Other Outputs
-    "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
-
-    // Stricter Typechecking Options
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
 
-    // Recommended Options
     "strict": true,
     "jsx": "react-jsx",
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
-    "allowImportingTsExtensions": true,
     "moduleDetection": "force",
     "moduleResolution": "node",
     "skipLibCheck": true,
-  }
+    "allowSyntheticDefaultImports": true
+  },
+  "include": ["utils/*", "modules/*", "middleware/*", "utils/*", "app.ts", "server.ts"]
 }

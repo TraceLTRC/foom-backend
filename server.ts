@@ -1,4 +1,4 @@
-import app from "./app.ts"
+import app from "./app"
 
 const listenAddress = process.env.LISTEN_ADDRESS ?? "127.0.0.1"
 const port = +(process.env.PORT ?? "3000")
